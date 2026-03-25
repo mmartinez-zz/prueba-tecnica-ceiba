@@ -89,15 +89,3 @@ docker build -t btg-fondos-api . && docker run -p 8080:8080 btg-fondos-api
 # AWS
 cd cloudformation && ./deploy.sh
 ```
-
-## Documentación
-
-- README.md - Info general
-- DEPLOYMENT.md - Despliegue AWS
-- DYNAMODB_SETUP.md - Config DynamoDB
-- PARTE_2_SQL.md - Consulta SQL
-- Swagger UI - http://localhost:8080/api/swagger-ui.html
-
-## Notas
-
-Proyecto production-ready con arquitectura hexagonal, Spring Profiles para alternar entre in-memory (dev/test) y DynamoDB (prod), seguridad JWT, y despliegue automatizado en AWS.

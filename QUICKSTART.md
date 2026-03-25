@@ -109,5 +109,3 @@ docker run -p 8080:8080 btg-fondos-api
 ```bash
 cd cloudformation && ./deploy.sh
 ```
-
-Ver [DEPLOYMENT.md](DEPLOYMENT.md) para más detalles.
