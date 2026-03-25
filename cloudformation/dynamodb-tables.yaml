@@ -1,0 +1,131 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'BTG Pactual - DynamoDB Tables for Fondos de Inversion'
+
+Parameters:
+  EnvironmentName:
+    Type: String
+    Default: production
+    Description: Environment name
+
+Resources:
+  # Tabla de Clientes
+  ClientsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ${EnvironmentName}-btg-fondos-clients
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+        - AttributeName: email
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: email-index
+          KeySchema:
+            - AttributeName: email
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      Tags:
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: btg-fondos-inversion
+
+  # Tabla de Transacciones
+  TransactionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub ${EnvironmentName}-btg-fondos-transactions
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+        - AttributeName: clientId
+          AttributeType: S
+        - AttributeName: timestamp
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: clientId-index
+          KeySchema:
+            - AttributeName: clientId
+              KeyType: HASH
+            - AttributeName: timestamp
+              KeyType: RANGE
+          Projection:
+            ProjectionType: ALL
+      StreamSpecification:
+        StreamViewType: NEW_AND_OLD_IMAGES
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      Tags:
+        - Key: Environment
+          Value: !Ref EnvironmentName
+        - Key: Application
+          Value: btg-fondos-inversion
+
+  # IAM Policy para acceso a DynamoDB
+  DynamoDBAccessPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: !Sub ${EnvironmentName}-btg-fondos-dynamodb-policy
+      Description: Policy for BTG Fondos API to access DynamoDB tables
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action:
+              - dynamodb:GetItem
+              - dynamodb:PutItem
+              - dynamodb:UpdateItem
+              - dynamodb:DeleteItem
+              - dynamodb:Query
+              - dynamodb:Scan
+              - dynamodb:BatchGetItem
+              - dynamodb:BatchWriteItem
+            Resource:
+              - !GetAtt ClientsTable.Arn
+              - !GetAtt TransactionsTable.Arn
+              - !Sub '${ClientsTable.Arn}/index/*'
+              - !Sub '${TransactionsTable.Arn}/index/*'
+
+Outputs:
+  ClientsTableName:
+    Description: Name of the Clients DynamoDB table
+    Value: !Ref ClientsTable
+    Export:
+      Name: !Sub ${EnvironmentName}-clients-table-name
+
+  ClientsTableArn:
+    Description: ARN of the Clients DynamoDB table
+    Value: !GetAtt ClientsTable.Arn
+    Export:
+      Name: !Sub ${EnvironmentName}-clients-table-arn
+
+  TransactionsTableName:
+    Description: Name of the Transactions DynamoDB table
+    Value: !Ref TransactionsTable
+    Export:
+      Name: !Sub ${EnvironmentName}-transactions-table-name
+
+  TransactionsTableArn:
+    Description: ARN of the Transactions DynamoDB table
+    Value: !GetAtt TransactionsTable.Arn
+    Export:
+      Name: !Sub ${EnvironmentName}-transactions-table-arn
+
+  DynamoDBAccessPolicyArn:
+    Description: ARN of the DynamoDB access policy
+    Value: !Ref DynamoDBAccessPolicy
+    Export:
+      Name: !Sub ${EnvironmentName}-dynamodb-policy-arn

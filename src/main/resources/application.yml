@@ -1,0 +1,73 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: btg-fondos-inversion
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:local}
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+app:
+  security:
+    jwt:
+      secret: ${JWT_SECRET:btg-pactual-secret-key-2024-fondos-inversion-super-secure}
+      expiration: 86400000
+  client:
+    initial-balance: 500000
+  notification:
+    enabled: true
+    default-channel: EMAIL
+
+aws:
+  region: ${AWS_REGION:us-east-1}
+  dynamodb:
+    endpoint: ${AWS_DYNAMODB_ENDPOINT:}
+
+logging:
+  level:
+    com.btg.pactual: DEBUG
+    org.springframework.security: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: local
+
+logging:
+  level:
+    com.btg.pactual: DEBUG
+
+---
+spring:
+  config:
+    activate:
+      on-profile: aws
+
+logging:
+  level:
+    com.btg.pactual: INFO
+    software.amazon.awssdk: WARN
+
+---
+spring:
+  config:
+    activate:
+      on-profile: test
+
+logging:
+  level:
+    com.btg.pactual: DEBUG
